@@ -48,7 +48,7 @@ const FloatingWhatsApp = ({ phone = '923217450249', message = 'Hello! I would li
             height: 52px;
             font-size: 28px;
             bottom: 18px;
-            right: 18px;
+            right: 28px;
           }
         }
       `}</style>

@@ -32,6 +32,7 @@
 /* Text Colors */
 .text-main {
   color: #b3e5fc !important;
+  /* margin-right: 0px; */
 }
 
 .text-second {
@@ -78,12 +79,11 @@ section h2 {
 }
 
 .hero {
-  background-color: #f8f9fa; /* Light grey/white background */
+  background-color: #f8f9fa;
+  /* Light grey/white background */
   padding: 60px 0;
   overflow: hidden;
 }
-
-
 
 .hero h1,
 .hero h3,
@@ -198,17 +198,15 @@ section h2 {
   padding-top: 0 !important;
 }
 
-
-
 .navbar-nav {
   display: flex !important;
   flex-direction: row !important;
   align-items: center !important;
-  
+
   .nav-item {
     margin-left: 15px;
     margin-right: 15px;
-    white-space: nowrap; 
+    white-space: nowrap;
   }
 }
 
@@ -219,9 +217,11 @@ section h2 {
 }
 
 .hero-img-wrapper img {
-  object-fit: cover; /* This makes the image fill the area without stretching */
+  object-fit: cover;
+  /* This makes the image fill the area without stretching */
   object-position: center;
-  border-radius: 0; /* Removing the border-radius makes it look more integrated into the edge */
+  border-radius: 0;
+  /* Removing the border-radius makes it look more integrated into the edge */
 }
 
 /* Adjust font sizes to match the template exactly */
@@ -251,7 +251,8 @@ section h2 {
 .display-1 {
   font-size: 4.5rem !important;
   color: #ffffff !important;
-  text-shadow: 2px 2px 10px rgba(0,0,0,0.3); /* Adds depth to text */
+  text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3);
+  /* Adds depth to text */
 }
 
 /* Custom button hover */
@@ -264,7 +265,8 @@ section h2 {
 .bg-color.py-1 {
   padding-top: 4px !important;
   padding-bottom: 4px !important;
-  font-size: 13px; /* Slightly smaller text for a cleaner look */
+  font-size: 13px;
+  /* Slightly smaller text for a cleaner look */
 }
 
 /* Ensure Unicons are visible */
@@ -292,22 +294,37 @@ section h2 {
   top: 0 !important;
   left: 0 !important;
   right: 0 !important;
-  width: 100vw !important; /* Forces it to fill the entire screen width */
+  width: 100% !important;
+  max-width: 100% !important;
+  /* Forces it to fill the entire screen width without scrollbar overflow */
   background-color: #ffffff !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); /* Softer shadow */
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  /* Softer shadow */
   padding: 10px 0 !important;
   border-bottom: 1px solid #f0f0f0;
-  
+
   /* Slide-down animation */
   animation: slideDown 0.4s ease-out forwards;
 }
 
 @keyframes slideDown {
-  from { transform: translateY(-100%); }
-  to { transform: translateY(0); }
+  from {
+    transform: translateY(-100%);
+  }
+
+  to {
+    transform: translateY(0);
+  }
 }
 
-/* 3. Smooth Scroll for all links */
+/* 3. Smooth Scroll & Root Horizontal Overflow Prevention */
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -317,7 +334,8 @@ html {
   background: linear-gradient(135deg, #003366 0%, #00509d 100%);
   color: #ffffff !important;
   padding: 10px 24px;
-  border-radius: 50px; /* Fully rounded pill shape */
+  border-radius: 50px;
+  /* Fully rounded pill shape */
   font-family: 'Merriweather', serif;
   font-size: 14px;
   font-weight: 600;
@@ -337,7 +355,8 @@ html {
 /* Perfect Vertical Alignment for Nav Items */
 .navbar-nav {
   display: flex;
-  align-items: center; /* Forces all links and button to center vertically */
+  align-items: center;
+  /* Forces all links and button to center vertically */
 }
 
 .nav-link {
@@ -367,7 +386,8 @@ html {
 /* Container Spacing */
 .hero-text-container {
   text-align: left;
-  padding-left: 0; /* Align perfectly to the left grid */
+  padding-left: 0;
+  /* Align perfectly to the left grid */
 }
 
 /* 10 YEARS OF EXCELLENCE - Smaller and more spaced out */
@@ -375,8 +395,10 @@ html {
   display: block;
   font-family: 'Lato', sans-serif;
   font-weight: 700;
-  font-size: 13px; /* Smaller for a modern look */
-  letter-spacing: 3px; /* High letter spacing is very modern */
+  font-size: 13px;
+  /* Smaller for a modern look */
+  letter-spacing: 3px;
+  /* High letter spacing is very modern */
   text-transform: uppercase;
   color: #00509d;
   margin-bottom: 10px;
@@ -387,7 +409,8 @@ html {
   font-family: 'Merriweather', serif;
   font-weight: 800;
   color: #003366;
-  font-size: 2.8rem; /* Scaled down from 3.5rem to look sleeker */
+  font-size: 2.8rem;
+  /* Scaled down from 3.5rem to look sleeker */
   line-height: 1.2;
   margin-bottom: 20px;
 }
@@ -395,16 +418,19 @@ html {
 /* DESCRIPTION TEXT - Made it lighter and more modern */
 .hero-description {
   font-family: 'Lato', sans-serif;
-  font-size: 1rem; /* Standard readable size */
-  color: #1c1d1d; /* Slightly lighter gray for a modern feel */
-  max-width: 420px; /* Thinner text blocks look more professional */
+  font-size: 1rem;
+  /* Standard readable size */
+  color: #1c1d1d;
+  /* Slightly lighter gray for a modern feel */
+  max-width: 420px;
+  /* Thinner text blocks look more professional */
   line-height: 1.7;
   margin-bottom: 35px;
 }
 
 /* BUTTON - Sleek and consistent with Navbar */
 .btn-modern-appointment {
-  background: #003366; 
+  background: #003366;
   color: #ffffff !important;
   padding: 12px 28px;
   border-radius: 50px;
@@ -432,18 +458,22 @@ html {
 .about-image-wrapper {
   margin-left: -30px;
   display: flex;
-  align-items: stretch;    /* Helps the container fill the vertical space */
+  align-items: stretch;
+  /* Helps the container fill the vertical space */
 }
 
 .about-main-img {
   border-radius: 24px;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05);
   width: 160%;
-  
+
   /* Height Adjustments */
-  height: 490px;           /* Sets a specific taller height */
-  object-fit: cover;       /* CRITICAL: Prevents the image from looking stretched */
-  object-position: center; /* Keeps the doctors centered in the frame */
+  height: 490px;
+  /* Sets a specific taller height */
+  object-fit: cover;
+  /* CRITICAL: Prevents the image from looking stretched */
+  object-position: center;
+  /* Keeps the doctors centered in the frame */
 }
 
 /* Subheading Styling */
@@ -475,7 +505,8 @@ html {
   font-family: 'Merriweather', serif;
   color: #003366;
   font-weight: 800;
-  font-size: 2.8rem; /* Slightly larger for impact */
+  font-size: 2.8rem;
+  /* Slightly larger for impact */
   line-height: 1.2;
   margin-bottom: 25px;
   /* Removed white-space: nowrap to allow the <br /> to work */
@@ -492,7 +523,7 @@ html {
 
 /* MATCHING BUTTON: Using your header's button style */
 .btn-modern-appointment {
-  background: #003366; 
+  background: #003366;
   color: #ffffff !important;
   padding: 12px 35px;
   border-radius: 50px;
@@ -514,15 +545,17 @@ html {
 /* Responsive adjustment */
 @media (max-width: 991px) {
   .about-main-img {
-    height: 400px;         /* Slightly shorter for tablets/phones */
+    height: 400px;
+    /* Slightly shorter for tablets/phones */
   }
 }
-  .about-main-title {
-    font-size: 2.2rem;
-  }
+
+.about-main-title {
+  font-size: 2.2rem;
+}
 
 
-  /* Container Padding */
+/* Container Padding */
 .services-section-padding {
   padding: 80px 0;
 }
@@ -554,28 +587,31 @@ html {
   margin-bottom: 0;
 }
 
-/* Mobile Adjustments */
-@media (max-width: 768px) {
-  .services-main-title {
-    font-size: 2.2rem;
-    margin-bottom: 40px;
-  }
-}
-
 /* Main Heading Style - Matches 'Best Dental Hospital' */
 .services-main-title {
-  font-family: 'Merriweather', serif; /* Elegant serif look */
-  color: #003366;                    /* Deep professional blue */
+  font-family: 'Merriweather', serif;
+  color: #003366;
   font-weight: 800;
-  font-size: 2.8rem;                 /* Bold and large for impact */
+  font-size: clamp(2rem, 5vw, 2.8rem);
   line-height: 1.2;
   text-align: center;
   margin-bottom: 40px;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* Mobile Adjustments */
+@media (max-width: 768px) {
+  .services-main-title {
+    font-size: clamp(1.75rem, 6vw, 2.2rem);
+    margin-bottom: 30px;
+  }
 }
 
 /* Slider Navigation Buttons */
 .btn-slider-blue {
-  background-color: #26445f !important; /* Matches your 'Book Appointment' button */
+  background-color: #26445f !important;
+  /* Matches your 'Book Appointment' button */
   border: none;
   width: 48px;
   height: 48px;
@@ -588,7 +624,8 @@ html {
 }
 
 .btn-slider-blue:hover {
-  background-color: #053769 !important; /* Slightly darker on hover */
+  background-color: #053769 !important;
+  /* Slightly darker on hover */
   transform: translateY(-50%) scale(1.1);
 }
 
@@ -601,15 +638,16 @@ html {
 
 /* Custom Pagination Dots */
 .custom-pagination .swiper-pagination-bullet {
-  background:#00509d;
+  background: #00509d;
   opacity: 0.3;
-  
+
 }
 
 .custom-pagination .swiper-pagination-bullet-active {
   background: #003366;
   opacity: 1;
-  width: 25px; /* Makes the active dot elongated for a modern look */
+  width: 25px;
+  /* Makes the active dot elongated for a modern look */
   border-radius: 10px;
 }
 
@@ -617,6 +655,7 @@ html {
 @media (max-width: 768px) {
   .services-main-title {
     font-size: 2.2rem;
+    /* padding-right: 30px; */
   }
 }
 
@@ -637,41 +676,137 @@ html {
 /* Hero Section Layout */
 .hero-section {
   position: relative;
+  width: 100%;
+  max-width: 100%;
   min-height: 85vh;
-  overflow: hidden; /* Keeps slider contained */
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  /* Keeps slider contained */
 }
 
 /* Background Slider styles */
 .hero-swiper {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 1; /* Behind text */
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  z-index: 1;
+  /* Behind text */
+}
+
+.hero-swiper .swiper-wrapper,
+.hero-swiper .swiper-slide {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  margin-right: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
 }
 
 .hero-slide-bg {
-  width: 100%;
-  height: 100%;
-  background-size: cover;
-  background-position: center center;
-  background-repeat: no-repeat;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
 }
 
 /* Ensure content stays on top */
 .hero-content-overlay {
   position: relative;
-  z-index: 2; /* Above the slider */
-  pointer-events: none; /* Allows clicking through to buttons if needed */
+  z-index: 2;
+  /* Above the slider */
+  pointer-events: none;
+  /* Allows clicking through to buttons if needed */
 }
 
 .hero-content-overlay a {
-  pointer-events: auto; /* Re-enables clicking for buttons */
+  pointer-events: auto;
+  /* Re-enables clicking for buttons */
 }
 
 .hero-full-height {
   min-height: 85vh;
+}
+
+/* ═══════════════════════════════════════════════════
+   GLOBAL SCROLL-REVEAL (AOS) ENGINE
+═══════════════════════════════════════════════════ */
+[data-aos] {
+  opacity: 0;
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+[data-aos="fade-up"] {
+  transform: translateY(32px);
+}
+
+[data-aos="fade-left"] {
+  transform: translateX(36px);
+}
+
+[data-aos="fade-right"] {
+  transform: translateX(-36px);
+}
+
+[data-aos="zoom-in"] {
+  transform: scale(0.92);
+}
+
+[data-aos].aos-animate {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* Stagger Delays */
+[data-aos-delay="100"] { transition-delay: 100ms; }
+[data-aos-delay="120"] { transition-delay: 120ms; }
+[data-aos-delay="150"] { transition-delay: 150ms; }
+[data-aos-delay="200"] { transition-delay: 200ms; }
+[data-aos-delay="300"] { transition-delay: 300ms; }
+[data-aos-delay="400"] { transition-delay: 400ms; }
+[data-aos-delay="500"] { transition-delay: 500ms; }
+
+/* Custom Durations */
+[data-aos-duration="750"] { transition-duration: 750ms; }
+[data-aos-duration="800"] { transition-duration: 800ms; }
+[data-aos-duration="850"] { transition-duration: 850ms; }
+[data-aos-duration="900"] { transition-duration: 900ms; }
+[data-aos-duration="1000"] { transition-duration: 1000ms; }
+
+/* Prevent horizontal animations from creating horizontal scrollbars on mobile */
+@media (max-width: 767.98px) {
+  [data-aos="fade-left"],
+  [data-aos="fade-right"] {
+    transform: translateY(22px);
+  }
+}
+
+/* Accessibility: Respect user's motion preference */
+@media (prefers-reduced-motion: reduce) {
+  [data-aos] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
 }
 
 /* Keep your existing .hero-subheading, .hero-title, etc., below this */

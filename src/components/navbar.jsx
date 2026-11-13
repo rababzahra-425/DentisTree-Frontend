@@ -1,36 +1,123 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import logoImg from '../assets/img/Dentis_Tree_Namee.png';
 import logo from '../assets/img/Dentis_Tree_logoo.png';
-
 import Topbar from './Topbar';
 
-const Navbar = ({ formRef }) => {
+const Navbar = ({ formRef, isSticky: propIsSticky }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isSticky, setIsSticky] = useState(false);
-  const topbarRef = useRef(null);
+  const [navHeight, setNavHeight] = useState(74);
 
-  // Detect when Topbar has scrolled fully off screen, then lock navbar to top
+  const navRef = useRef(null);
+  const topbarRef = useRef(null);
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const effectiveIsSticky = propIsSticky !== undefined ? propIsSticky : isSticky;
+
+  // Measure actual navbar height dynamically to prevent any layout shift (CLS = 0)
   useEffect(() => {
-    const handleScroll = () => {
-      if (!topbarRef.current) return;
-      setIsSticky(topbarRef.current.getBoundingClientRect().bottom <= 0);
+    const updateNavHeight = () => {
+      if (navRef.current) {
+        setNavHeight(navRef.current.offsetHeight);
+      }
     };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+
+    updateNavHeight();
+    window.addEventListener('resize', updateNavHeight);
+    return () => window.removeEventListener('resize', updateNavHeight);
   }, []);
 
-  const navClass = isSticky 
-    ? 'navbar navbar-expand-lg navbar-light fixed-top' 
-    : 'navbar navbar-expand-lg navbar-light';
+  // Detect when Topbar has scrolled off screen, locking navbar cleanly
+  useEffect(() => {
+    if (propIsSticky !== undefined) return;
+
+    const handleScroll = () => {
+      const topbarEl = topbarRef.current;
+      const topbarH = topbarEl ? topbarEl.offsetHeight : 0;
+      const scrollY = window.pageYOffset || document.documentElement.scrollTop || window.scrollY || 0;
+      setIsSticky(scrollY > (topbarH > 0 ? topbarH : 10));
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    document.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      document.removeEventListener('scroll', handleScroll);
+    };
+  }, [propIsSticky]);
+
+  // Close mobile menu on outside click or Escape key press
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (isOpen && navRef.current && !navRef.current.contains(e.target)) {
+        setIsOpen(false);
+      }
+    };
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && isOpen) {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('touchstart', handleClickOutside);
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('touchstart', handleClickOutside);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen]);
+
+  // Auto-close mobile menu when resizing up to desktop
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 992 && isOpen) {
+        setIsOpen(false);
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [isOpen]);
 
   const toggleMenu = () => {
-    setIsOpen(!isOpen);
+    setIsOpen((prev) => !prev);
   };
 
   const closeMenu = () => {
     setIsOpen(false);
   };
+
+  const handleAppointmentClick = (e) => {
+    if (e) e.preventDefault();
+    closeMenu();
+
+    if (formRef && formRef.current) {
+      formRef.current.scrollIntoView({ behavior: 'smooth' });
+    } else if (location.pathname === '/') {
+      const el = document.getElementById('appointment-form') || document.querySelector('.appointment-form-section');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        navigate('/book-appointment');
+      }
+    } else {
+      navigate('/book-appointment');
+    }
+  };
+
+  const navLinks = [
+    { name: 'Home', path: '/' },
+    { name: 'About Us', path: '/about' },
+    { name: 'Gallery', path: '/gallery' },
+    { name: 'Contact Us', path: '/contact' },
+  ];
 
   return (
     <>
@@ -39,87 +126,87 @@ const Navbar = ({ formRef }) => {
         <Topbar />
       </div>
 
-      {/* Spacer prevents content jump when navbar becomes fixed */}
-      {isSticky && <div style={{ height: '74px' }} aria-hidden="true" />}
+      {/* Dynamic spacer matches exact navbar height to prevent any jump */}
+      {effectiveIsSticky && (
+        <div style={{ height: `${navHeight}px` }} aria-hidden="true" />
+      )}
 
-      <nav className={navClass}
-        style={{
-          position: isSticky ? 'fixed' : 'relative',
-          top: 0,
-          zIndex: 1000,
-          width: '100%',
-          transition: 'all 0.3s ease',
-          backgroundColor: 'white',
-          boxShadow: isSticky ? '0 2px 10px rgba(0,0,0,0.1)' : 'none',
-          padding: '10px 0'
-        }}>
-        <div className="container-fluid px-lg-5 d-flex align-items-center justify-content-between">
-          
-          {/* Logo Section — tight brand unit, anchored far left */}
+      {/* Backdrop overlay for mobile menu */}
+      <div
+        className={`navbar-backdrop ${isOpen ? 'show' : ''}`}
+        onClick={closeMenu}
+        aria-hidden="true"
+      />
+
+      <nav
+        ref={navRef}
+        className={`dentistree-navbar ${effectiveIsSticky ? 'is-sticky' : ''}`}
+        aria-label="Main Navigation"
+      >
+        <div className="navbar-container">
+
+          {/* Logo Section — scales smoothly across every screen */}
           <Link
             to="/"
             onClick={closeMenu}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',           /* tight gap between icon and name */
-              textDecoration: 'none',
-              flexShrink: 0,        /* never squish the logo */
-              marginRight: 'auto',  /* push everything else to the right */
-            }}
+            className="navbar-brand-link"
+            aria-label="DentisTree Clinic Home"
           >
             <img
               alt="DentisTree logo"
               src={logo}
-              style={{ width: '80px', height: 'auto', display: 'block' }}
+              className="brand-logo-icon"
+              width="72"
+              height="69"
             />
             <img
               alt="DentisTree"
               src={logoImg}
-              style={{ width: '170px', height: 'auto', display: 'block', marginTop: '3px' }}
-              className="d-none d-sm-block"
+              className="brand-logo-name"
+              width="160"
+              height="35"
             />
           </Link>
 
-          {/* Toggle Button (Hamburger) */}
-          <button 
-            className="navbar-toggler" 
-            type="button" 
+          {/* Animated Hamburger Button */}
+          <button
+            className={`custom-toggler ${isOpen ? 'open' : ''}`}
+            type="button"
             onClick={toggleMenu}
-            aria-label="Toggle navigation menu"
+            aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={isOpen}
-            aria-controls="navbarTogglerMenu"
-            style={{ padding: '6px 10px', fontSize: '1.25rem', border: '1px solid #ddd' }}
+            aria-controls="navbarCollapseMenu"
           >
-            <span className="navbar-toggler-icon" aria-hidden="true"></span>
+            <span className="toggler-bar bar-1"></span>
+            <span className="toggler-bar bar-2"></span>
+            <span className="toggler-bar bar-3"></span>
           </button>
 
-          {/* Responsive Navigation Menu */}
-          <div className={`collapse navbar-collapse ${isOpen ? 'show' : ''}`} id="navbarTogglerMenu">
-            
+          {/* Navigation Menu (Collapsible on mobile, inline on desktop) */}
+          <div
+            className={`collapse navbar-collapse ${isOpen ? 'show' : ''}`}
+            id="navbarCollapseMenu"
+          >
             <div className="navbar-right-group">
-              
-              <ul className="navbar-nav navbar-nav-custom mb-2 mb-lg-0">
-                <li className="nav-item">
-                  <Link to="/" className="nav-link fw-semibold px-lg-3 custom-link-item" onClick={closeMenu}>
-                    <span>Home</span> <i className="bi bi-chevron-right d-lg-none"></i>
-                  </Link>
-                </li>
-                <li className="nav-item">
-                  <Link to="/about" className="nav-link fw-semibold px-lg-3 custom-link-item" onClick={closeMenu}>
-                    <span>About Us</span> <i className="bi bi-chevron-right d-lg-none"></i>
-                  </Link>
-                </li>
-                <li className="nav-item">
-                  <Link to="/gallery" className="nav-link fw-semibold px-lg-3 custom-link-item" onClick={closeMenu}>
-                    <span>Gallery</span> <i className="bi bi-chevron-right d-lg-none"></i>
-                  </Link>
-                </li>
-                <li className="nav-item">
-                  <Link to="/contact" className="nav-link fw-semibold px-lg-3 custom-link-item" onClick={closeMenu}>
-                    <span>Contact Us</span> <i className="bi bi-chevron-right d-lg-none"></i>
-                  </Link>
-                </li>
+
+              {/* Navigation Links */}
+              <ul className="navbar-nav-custom">
+                {navLinks.map((link) => {
+                  const isActive = location.pathname === link.path;
+                  return (
+                    <li key={link.path} className="nav-item">
+                      <Link
+                        to={link.path}
+                        className={`custom-link-item ${isActive ? 'active' : ''}`}
+                        onClick={closeMenu}
+                        aria-current={isActive ? 'page' : undefined}
+                      >
+                        <span>{link.name}</span>
+                        <i className="bi bi-chevron-right d-lg-none" aria-hidden="true"></i>
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
 
               {/* Action Buttons */}
@@ -129,181 +216,662 @@ const Navbar = ({ formRef }) => {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-find-us"
-                  style={{ padding: '9px 20px', borderRadius: '30px', whiteSpace: 'nowrap', fontWeight: '600', fontSize: '0.85rem' }}
                   onClick={closeMenu}
+                  aria-label="Find DentisTree clinic on Google Maps"
                 >
-                  <i className="bi bi-geo-alt-fill"></i> Find Us
+                  <i className="bi bi-geo-alt-fill" aria-hidden="true"></i>
+                  <span>Find Us</span>
                 </a>
-                <button 
-                  className="btn-modern-appointment" 
+                <button
+                  className="btn-modern-appointment"
                   type="button"
                   aria-label="Book a dental appointment"
-                  style={{ padding: '10px 24px', borderRadius: '30px', whiteSpace: 'nowrap', fontWeight: '600' }}
-                  onClick={() => {
-                    formRef.current.scrollIntoView({ behavior: "smooth" });
-                    closeMenu();
-                  }}
+                  onClick={handleAppointmentClick}
                 >
                   Book Appointment
                 </button>
               </div>
 
             </div>
-
           </div>
 
         </div>
       </nav>
 
-      {/* Styled css to overwrite white text issue and enhance UI */}
+      {/* ── Fully Responsive Styles Across Every Single Pixel ── */}
       <style>{`
-
-        /* ── Clean right-side group: links + buttons on one line ── */
-        .navbar-right-group {
-          display: flex;
-          align-items: center;
-          justify-content: flex-end;
-          gap: 8px;
+        /* ── Base Navbar Shell ── */
+        .dentistree-navbar {
+          position: sticky;
+          top: 0;
+          left: 0;
+          right: 0;
+          width: 100%;
+          z-index: 1050;
+          background-color: #ffffff;
+          padding: 8px 0;
+          transition: background-color 0.2s ease, box-shadow 0.2s ease, padding 0.2s ease;
         }
 
-        .navbar-nav-custom {
-          display: flex;
-          flex-direction: row;
-          align-items: center;
-          gap: 2px;
-          flex-wrap: nowrap;
-          padding: 0;
-          margin: 0 16px 0 0 !important;
+        .dentistree-navbar.is-sticky {
+          position: fixed !important;
+          top: 0 !important;
+          left: 0 !important;
+          right: 0 !important;
+          width: 100% !important;
+          z-index: 1050 !important;
+          box-shadow: 0 4px 20px rgba(0, 51, 102, 0.12) !important;
+          padding: 6px 0 !important;
+          background-color: #ffffff !important;
         }
 
-        .navbar-btn-group {
+        /* ── Inner Flex Container ── */
+        .navbar-container {
           display: flex;
           align-items: center;
-          gap: 10px;
+          justify-content: space-between;
+          width: 100%;
+          margin: 0 auto;
+          box-sizing: border-box;
+          padding-left: 14px;
+          padding-right: 14px;
+        }
+
+        /* ── Brand Logo Link & Images ── */
+        .navbar-brand-link {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          text-decoration: none;
+          flex-shrink: 0;
+          user-select: none;
+        }
+
+        .brand-logo-icon {
+          height: auto;
+          display: block;
+          transition: width 0.2s ease;
+        }
+
+        .brand-logo-name {
+          height: auto;
+          display: block;
+          margin-top: 2px;
+          transition: width 0.2s ease;
+        }
+
+        /* ── Animated Hamburger Toggler ── */
+        .custom-toggler {
+          display: none;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+          gap: 5px;
+          width: 40px;
+          height: 40px;
+          padding: 7px;
+          border: 1.5px solid rgba(0, 51, 102, 0.18);
+          border-radius: 8px;
+          background: #ffffff;
+          cursor: pointer;
+          transition: all 0.25s ease;
           flex-shrink: 0;
         }
 
-        /* ── Find Us button — themed navy/blue, same pulse & hover effect ── */
+        .custom-toggler:hover,
+        .custom-toggler:focus-visible {
+          background-color: rgba(0, 51, 102, 0.05);
+          border-color: #003366;
+          outline: none;
+          box-shadow: 0 0 0 3px rgba(0, 51, 102, 0.12);
+        }
+
+        .toggler-bar {
+          display: block;
+          width: 20px;
+          height: 2px;
+          background-color: #003366;
+          border-radius: 2px;
+          transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+          transform-origin: center;
+        }
+
+        .custom-toggler.open .bar-1 {
+          transform: translateY(7px) rotate(45deg);
+        }
+
+        .custom-toggler.open .bar-2 {
+          opacity: 0;
+          transform: scaleX(0);
+        }
+
+        .custom-toggler.open .bar-3 {
+          transform: translateY(-7px) rotate(-45deg);
+        }
+
+        /* ── Backdrop Overlay (Mobile) ── */
+        .navbar-backdrop {
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100vw;
+          height: 100vh;
+          background-color: rgba(10, 25, 47, 0.35);
+          backdrop-filter: blur(2px);
+          -webkit-backdrop-filter: blur(2px);
+          z-index: 999;
+          opacity: 0;
+          visibility: hidden;
+          transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+
+        .navbar-backdrop.show {
+          opacity: 1;
+          visibility: visible;
+        }
+
+        /* ── Buttons (Common Styles) ── */
         .btn-find-us {
           display: inline-flex;
           align-items: center;
           justify-content: center;
           gap: 6px;
           background-color: #003366;
-          color: #ffffff;
+          color: #ffffff !important;
           border: none;
+          border-radius: 50px;
           text-decoration: none;
+          font-weight: 600;
+          white-space: nowrap;
           line-height: 1.2;
           transition: all 0.25s ease;
-          animation: findUsPulse 1.8s infinite;
-        }
-
-        .btn-find-us i {
-          font-size: 0.95rem;
-          line-height: 1;
+          cursor: pointer;
         }
 
         .btn-find-us:hover {
           background-color: #00509d;
-          color: #ffffff;
-          animation-play-state: paused;
-          transform: scale(1.05);
+          color: #ffffff !important;
+          transform: translateY(-1px);
+          box-shadow: 0 4px 12px rgba(0, 80, 157, 0.3);
         }
 
-        @keyframes findUsPulse {
-          0% {
-            box-shadow: 0 0 0 0 rgba(0, 51, 102, 1);
-            transform: scale(1);
-          }
-          50% {
-            box-shadow: 0 0 0 8px rgba(0, 80, 157, 0);
-            transform: scale(1.04);
-          }
-          100% {
-            box-shadow: 0 0 0 0 rgba(0, 51, 102, 0);
-            transform: scale(1);
-          }
-        }
-
-        /* ── Desktop nav link underline behaviour (unchanged) ── */
-        .custom-link-item {
-          position: relative;
-          color: #1a2530 !important;
-          font-size: 0.92rem !important;
-          font-weight: 600 !important;
-          text-decoration: none;
-          transition: color 0.2s;
+        .btn-modern-appointment {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          background: #003366;
+          color: #ffffff !important;
+          border: none;
+          border-radius: 50px;
+          font-weight: 600;
           white-space: nowrap;
-        }
-        .custom-link-item:hover {
-          color: #003366 !important;
+          line-height: 1.2;
+          transition: all 0.25s ease;
+          cursor: pointer;
+          box-shadow: 0 3px 12px rgba(0, 51, 102, 0.18);
         }
 
-        /* ── Mobile styles ── */
-        @media (max-width: 991.98px) {
+        .btn-modern-appointment:hover {
+          background-color: #00509d;
+          transform: translateY(-1px);
+          box-shadow: 0 6px 18px rgba(0, 51, 102, 0.28);
+        }
+
+        /* ── Responsive Logo Scaling Across All Devices ── */
+        @media (min-width: 1200px) {
+          .brand-logo-icon { width: 72px; }
+          .brand-logo-name { width: 155px; }
+        }
+
+        @media (min-width: 992px) and (max-width: 1199.98px) {
+          .brand-logo-icon { width: 62px; }
+          .brand-logo-name { width: 132px; }
+        }
+
+        @media (min-width: 768px) and (max-width: 991.98px) {
+          .brand-logo-icon { width: 62px; }
+          .brand-logo-name { width: 135px; }
+        }
+
+        @media (min-width: 480px) and (max-width: 767.98px) {
+          .brand-logo-icon { width: 54px; }
+          .brand-logo-name { width: 122px; }
+        }
+
+        @media (min-width: 360px) and (max-width: 479.98px) {
+          .brand-logo-icon { width: 48px; }
+          .brand-logo-name { width: 112px; }
+        }
+
+        @media (max-width: 359.98px) {
+          .brand-logo-icon { width: 42px; }
+          .brand-logo-name { width: 95px; }
+        }
+
+        @media (max-width: 299.98px) {
+          .brand-logo-icon { width: 38px; }
+          .brand-logo-name { display: none; }
+        }
+
+        /* ═════════════════════════════════════════════════
+           DESKTOP STYLING (>= 992px)
+           Engineered so everything fits with zero overflow
+           ═════════════════════════════════════════════════ */
+        @media (min-width: 992px) {
+          .custom-toggler {
+            display: none !important;
+          }
+
+          .navbar-backdrop {
+            display: none !important;
+          }
+
+          .collapse.navbar-collapse {
+            display: flex !important;
+            align-items: center;
+            justify-content: flex-end;
+            flex-grow: 1;
+            position: static;
+            padding: 0;
+            background: transparent;
+            box-shadow: none;
+            border: none;
+            visibility: visible !important;
+            opacity: 1 !important;
+            transform: none !important;
+            pointer-events: auto !important;
+            max-height: none !important;
+            overflow: visible !important;
+          }
 
           .navbar-right-group {
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 0;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            margin-left: auto;
           }
 
           .navbar-nav-custom {
-            flex-direction: column !important;
-            width: 100%;
-            margin: 0 0 12px 0 !important;
-            gap: 0;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            padding: 0;
+            margin: 0 !important;
+            list-style: none;
+          }
+
+          .nav-item {
+            list-style: none;
+          }
+
+          .custom-link-item {
+            position: relative;
+            color: #1a2530 !important;
+            font-weight: 600 !important;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+          }
+
+          .custom-link-item:hover {
+            color: #003366 !important;
+            background-color: rgba(0, 51, 102, 0.04);
+          }
+
+          .custom-link-item.active {
+            color: #003366 !important;
+            font-weight: 700 !important;
+          }
+
+          .custom-link-item.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 10px;
+            right: 10px;
+            height: 2px;
+            background-color: #003366;
+            border-radius: 2px;
           }
 
           .navbar-btn-group {
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+          }
+
+          .btn-find-us {
+            animation: findUsPulseDesktop 2.2s infinite;
+          }
+
+          @keyframes findUsPulseDesktop {
+            0% {
+              box-shadow: 0 0 0 0 rgba(0, 51, 102, 0.8);
+              transform: scale(1);
+            }
+            50% {
+              box-shadow: 0 0 0 7px rgba(0, 80, 157, 0);
+              transform: scale(1.03);
+            }
+            100% {
+              box-shadow: 0 0 0 0 rgba(0, 51, 102, 0);
+              transform: scale(1);
+            }
+          }
+        }
+
+        /* ── Specific Desktop Breakpoint Tuning ── */
+        /* 992px to 1199.98px: Compact desktop to guarantee perfect 1-line fit */
+        @media (min-width: 992px) and (max-width: 1199.98px) {
+          .navbar-container {
+            padding-left: 18px;
+            padding-right: 18px;
+          }
+
+          .navbar-right-group {
+            gap: 10px;
+          }
+
+          .navbar-nav-custom {
+            gap: 2px;
+          }
+
+          .custom-link-item {
+            font-size: 0.85rem !important;
+            padding: 6px 9px !important;
+          }
+
+          .navbar-btn-group {
+            gap: 8px;
+          }
+
+          .btn-find-us {
+            padding: 7px 13px;
+            font-size: 0.78rem;
+          }
+
+          .btn-modern-appointment {
+            padding: 8px 15px;
+            font-size: 0.8rem;
+          }
+        }
+
+        /* 1200px to 1399.98px: Standard desktop */
+        @media (min-width: 1200px) and (max-width: 1399.98px) {
+          .navbar-container {
+            padding-left: 32px;
+            padding-right: 32px;
+          }
+
+          .navbar-right-group {
+            gap: 16px;
+          }
+
+          .navbar-nav-custom {
+            gap: 6px;
+          }
+
+          .custom-link-item {
+            font-size: 0.92rem !important;
+            padding: 8px 13px !important;
+          }
+
+          .navbar-btn-group {
+            gap: 10px;
+          }
+
+          .btn-find-us {
+            padding: 9px 18px;
+            font-size: 0.84rem;
+          }
+
+          .btn-modern-appointment {
+            padding: 10px 22px;
+            font-size: 0.88rem;
+          }
+        }
+
+        /* >= 1400px: Large & Ultrawide displays */
+        @media (min-width: 1400px) {
+          .navbar-container {
+            max-width: 1380px;
+            padding-left: 40px;
+            padding-right: 40px;
+          }
+
+          .navbar-right-group {
+            gap: 22px;
+          }
+
+          .navbar-nav-custom {
+            gap: 10px;
+          }
+
+          .custom-link-item {
+            font-size: 0.94rem !important;
+            padding: 8px 16px !important;
+          }
+
+          .navbar-btn-group {
+            gap: 12px;
+          }
+
+          .btn-find-us {
+            padding: 10px 20px;
+            font-size: 0.86rem;
+          }
+
+          .btn-modern-appointment {
+            padding: 11px 26px;
+            font-size: 0.9rem;
+          }
+        }
+
+        /* ═════════════════════════════════════════════════
+           MOBILE & TABLET STYLING (< 992px)
+           Flawless responsive dropdown panel with touch targets
+           ═════════════════════════════════════════════════ */
+        @media (max-width: 991.98px) {
+          .custom-toggler {
+            display: flex;
+          }
+
+          .navbar-container {
+            padding-left: 16px;
+            padding-right: 16px;
+          }
+
+          .collapse.navbar-collapse {
+            display: block;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            background-color: #ffffff;
+            box-shadow: 0 15px 35px rgba(0, 51, 102, 0.14);
+            border-top: 2px solid #003366;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 16px 20px 22px;
+            z-index: 1001;
+
+            /* Handles portrait phones, landscape phones, and short screens */
+            max-height: calc(100vh - 100%);
+            max-height: calc(100dvh - 70px);
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+
+            /* Smooth animated expand/collapse */
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-8px);
+            transition: opacity 0.24s ease, transform 0.24s ease, visibility 0.24s;
+            pointer-events: none;
+          }
+
+          .collapse.navbar-collapse.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            pointer-events: auto;
+          }
+
+          .navbar-right-group {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            width: 100%;
+            gap: 16px;
+          }
+
+          .navbar-nav-custom {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            padding: 0;
+            margin: 0 !important;
+            list-style: none;
+          }
+
+          .nav-item {
+            width: 100%;
+            list-style: none;
+          }
+
+          .custom-link-item {
+            display: flex !important;
+            align-items: center;
+            justify-content: space-between;
+            width: 100% !important;
+            padding: 13px 12px !important;
+            color: #1a2530 !important;
+            font-size: 0.98rem !important;
+            font-weight: 600 !important;
+            text-decoration: none;
+            border-bottom: 1px solid #f1f5f9;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+          }
+
+          .custom-link-item:hover {
+            color: #003366 !important;
+            background-color: rgba(0, 51, 102, 0.04) !important;
+            padding-left: 16px !important;
+          }
+
+          .custom-link-item.active {
+            color: #003366 !important;
+            font-weight: 700 !important;
+            background-color: rgba(0, 51, 102, 0.05) !important;
+            border-left: 3px solid #003366;
+            padding-left: 14px !important;
+          }
+
+          .custom-link-item i {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            transition: transform 0.2s ease, color 0.2s ease;
+          }
+
+          .custom-link-item:hover i,
+          .custom-link-item.active i {
+            color: #003366;
+            transform: translateX(3px);
+          }
+
+          .navbar-btn-group {
+            display: flex;
             flex-direction: column;
             width: 100%;
             gap: 10px;
-            padding-top: 8px;
+            padding-top: 4px;
           }
 
           .btn-find-us,
           .btn-modern-appointment {
             width: 100% !important;
+            height: 44px;
+            font-size: 0.92rem;
+            padding: 0 20px;
+            box-sizing: border-box;
+          }
+
+          /* Subtle pulse box-shadow on mobile without width scale */
+          .btn-find-us {
+            animation: findUsPulseMobile 2s infinite;
+          }
+
+          @keyframes findUsPulseMobile {
+            0% {
+              box-shadow: 0 0 0 0 rgba(0, 51, 102, 0.7);
+            }
+            50% {
+              box-shadow: 0 0 0 6px rgba(0, 80, 157, 0);
+            }
+            100% {
+              box-shadow: 0 0 0 0 rgba(0, 51, 102, 0);
+            }
+          }
+        }
+
+        /* Tablet (576px - 991.98px): Buttons sit side-by-side in dropdown */
+        @media (min-width: 576px) and (max-width: 991.98px) {
+          .navbar-container {
+            padding-left: 24px;
+            padding-right: 24px;
+          }
+
+          .navbar-btn-group {
+            flex-direction: row;
+          }
+
+          .btn-find-us,
+          .btn-modern-appointment {
+            flex: 1;
+            height: 44px;
+          }
+        }
+
+        /* Extra-Small / Narrow Phones (<= 360px) */
+        @media (max-width: 359.98px) {
+          .navbar-container {
+            padding-left: 10px;
+            padding-right: 10px;
+          }
+
+          .custom-toggler {
+            width: 36px;
+            height: 36px;
+            padding: 6px;
+          }
+
+          .toggler-bar {
+            width: 18px;
+          }
+
+          .custom-toggler.open .bar-1 {
+            transform: translateY(6px) rotate(45deg);
+          }
+
+          .custom-toggler.open .bar-3 {
+            transform: translateY(-6px) rotate(-45deg);
           }
 
           .collapse.navbar-collapse {
-            display: none;
-          }
-          .collapse.navbar-collapse.show {
-            display: block !important;
-            background-color: #ffffff !important;
-            position: absolute;
-            top: 100%;
-            left: 0;
-            width: 100%;
-            padding: 20px 24px 24px !important;
-            box-shadow: 0 15px 30px rgba(0,51,102,0.12);
-            border-top: 2px solid #003366;
-            z-index: 999;
+            padding: 12px 14px 18px;
           }
 
-          .custom-link-item,
-          .navbar-light .navbar-nav .nav-link.custom-link-item {
-            color: #1a2530 !important;
-            font-size: 1rem !important;
-            font-weight: 600 !important;
-            padding: 13px 8px !important;
-            width: 100% !important;
-            border-bottom: 1px solid #f0f4f8;
-            display: flex !important;
-            justify-content: space-between;
-            align-items: center;
-            transition: color 0.2s, padding-left 0.2s;
+          .custom-link-item {
+            font-size: 0.9rem !important;
+            padding: 11px 8px !important;
           }
-          .custom-link-item:hover {
-            color: #003366 !important;
-            padding-left: 14px !important;
-            background: transparent !important;
-          }
-          .custom-link-item i {
-            font-size: 0.8rem;
-            color: #94a3b8;
+
+          .btn-find-us,
+          .btn-modern-appointment {
+            height: 42px;
+            font-size: 0.86rem;
           }
         }
       `}</style>
@@ -312,377 +880,3 @@ const Navbar = ({ formRef }) => {
 };
 
 export default Navbar;
-
-
-
-
-
-
-// import { useRef, useState } from 'react';
-// import { Link } from 'react-router-dom';
-// import logoImg from '../assets/img/Dentis_Tree_Namee.png';
-// import logo from '../assets/img/Dentis_Tree_logoo.png';
-// import logoo from '../assets/img/Dentis_Tree_logooo.png';
-
-// import Topbar from './Topbar'; 
-// import Gallerypage from "./Gallerypage";
-// const Navbar = ({ isSticky, formRef }) => {
-//   const [isOpen, setIsOpen] = useState(false);
-
-//   const navClass = isSticky 
-//     ? 'navbar navbar-expand-lg navbar-light fixed-top' 
-//     : 'navbar navbar-expand-lg navbar-light';
-
-//   const toggleMenu = () => {
-//     setIsOpen(!isOpen);
-//   };
-
-//   const closeMenu = () => {
-//     setIsOpen(false);
-//   };
-
-//   return (
-//     <>
-//       {!isSticky && <Topbar />}
-
-//       <nav className={navClass}
-//         style={{
-//           position: isSticky ? 'fixed' : 'relative',
-//           top: 0,
-//           zIndex: 1000,
-//           width: '100%',
-//           transition: 'all 0.3s ease',
-//           backgroundColor: 'white',
-//           boxShadow: isSticky ? '0 2px 10px rgba(0,0,0,0.1)' : 'none',
-//           padding: '10px 0'
-//         }}>
-//         <div className="container-fluid px-lg-5 d-flex align-items-center justify-content-between">
-          
-//           {/* Logo Section */}
-//           <div className="navbar-brand d-flex align-items-center m-0">
-//             <Link to="/" className="d-flex align-items-center text-decoration-none" onClick={closeMenu}>
-//               <img 
-//                 alt="Logo" 
-//                 src={logoo} 
-//                 style={{ 
-//                   width: '120px', 
-//                   height: 'auto',
-//                   transition: '0.3s' 
-//                 }} 
-//               />
-//               <img 
-//                 alt="Logo Name" 
-//                 src={logoImg} 
-//                 className="d-none d-sm-block ms-2" 
-//                 style={{ 
-//                   width: '180px', 
-//                   height: 'auto',
-//                   marginTop: '5px'
-//                 }} 
-//               />
-//             </Link>
-//           </div>
-
-//           {/* Toggle Button (Hamburger) */}
-//           <button 
-//             className="navbar-toggler" 
-//             type="button" 
-//             onClick={toggleMenu}
-//             aria-label="Toggle navigation"
-//             style={{ padding: '6px 10px', fontSize: '1.25rem', border: '1px solid #ddd' }}
-//           >
-//             <span className="navbar-toggler-icon"></span>
-//           </button>
-
-//           {/* Responsive Navigation Menu */}
-//           <div className={`collapse navbar-collapse ${isOpen ? 'show' : ''}`} id="navbarTogglerMenu">
-            
-//             <div className="ms-auto w-100 d-lg-flex align-items-center justify-content-end backend-nav-wrapper">
-              
-//               <ul className="navbar-nav mb-2 mb-lg-0 me-lg-4 gap-1 gap-lg-0 custom-nav-list">
-//                 <li className="nav-item">
-//                   <Link to="/" className="nav-link fw-semibold px-lg-3 custom-link-item" onClick={closeMenu}>
-//                     <span>Home</span> <i className="bi bi-chevron-right d-lg-none"></i>
-//                   </Link>
-//                 </li>
-//                 <li className="nav-item">
-//                   <Link to="/about" className="nav-link fw-semibold px-lg-3 custom-link-item" onClick={closeMenu}>
-//                     <span>About Us</span> <i className="bi bi-chevron-right d-lg-none"></i>
-//                   </Link>
-//                 </li>
-//                 <li className="nav-item">
-//                   <Link to="/gallery" className="nav-link fw-semibold px-lg-3 custom-link-item" onClick={closeMenu}>
-//                     <span>Gallery</span> <i className="bi bi-chevron-right d-lg-none"></i>
-//                   </Link>
-//                 </li>
-//                 <li className="nav-item">
-//                   <Link to="/contact" className="nav-link fw-semibold px-lg-3 custom-link-item" onClick={closeMenu}>
-//                     <span>Contact Us</span> <i className="bi bi-chevron-right d-lg-none"></i>
-//                   </Link>
-//                 </li>
-//               </ul>
-
-//               {/* Action Buttons */}
-//               <div className="nav-item pt-3 pt-lg-0 custom-btn-wrapper d-flex flex-column flex-lg-row gap-2 align-items-stretch align-items-lg-center">
-//                 <a
-//                   href="https://www.google.com/maps?q=30.675154,73.0815546"
-//                   target="_blank"
-//                   rel="noopener noreferrer"
-//                   className="btn-find-us w-100 w-lg-auto"
-//                   style={{ padding: '8px 18px', borderRadius: '30px', whiteSpace: 'nowrap', fontWeight: '600', fontSize: '0.85rem' }}
-//                   onClick={closeMenu}
-//                 >
-//                   <i className="bi bi-geo-alt-fill"></i> Find Us
-//                 </a>
-//                 <button 
-//                   className="btn-modern-appointment w-100 w-lg-auto" 
-//                   style={{ padding: '12px 24px', borderRadius: '30px', whiteSpace: 'nowrap', fontWeight: '600' }}
-//                   onClick={() => {
-//                     formRef.current.scrollIntoView({ behavior: "smooth" });
-//                     closeMenu();
-//                   }}
-//                 >
-//                   Book Appointment
-//                 </button>
-//               </div>
-
-//             </div>
-
-//           </div>
-
-//         </div>
-//       </nav>
-
-//       {/* Styled css to overwrite white text issue and enhance UI */}
-//       <style>{`
-//         .btn-find-us {
-//           display: inline-flex;
-//           align-items: center;
-//           justify-content: center;
-//           gap: 6px;
-//           background-color: var(--cyan, #0a9cf0ff);
-//           color: #ffffff;
-//           border: none;
-//           text-decoration: none;
-//           line-height: 1.2;
-//           transition: all 0.25s ease;
-//           animation: findUsPulse 1.8s infinite;
-//         }
-
-//         .btn-find-us i {
-//           font-size: 0.95rem;
-//           line-height: 1;
-//         }
-
-//         .btn-find-us:hover {
-//           background-color: var(--navy, #1a2530);
-//           color: #ffffff;
-//           animation-play-state: paused;
-//           transform: scale(1.05);
-//         }
-
-//         @keyframes findUsPulse {
-//           0% {
-//             box-shadow: 0 0 0 0 rgba(0, 117, 212, 1);
-//             transform: scale(1);
-//           }
-//           50% {
-//             box-shadow: 0 0 0 8px rgba(0, 188, 212, 0);
-//             transform: scale(1.04);
-//           }
-//           100% {
-//             box-shadow: 0 0 0 0 rgba(0, 148, 212, 0);
-//             transform: scale(1);
-//           }
-//         }
-
-//         @media (max-width: 991.98px) {
-//           .collapse.navbar-collapse {
-//             display: none;
-//           }
-//           .collapse.navbar-collapse.show {
-//             display: block !important;
-//             background-color: #ffffff !important;
-//             position: absolute;
-//             top: 100%;
-//             left: 0;
-//             width: 100%;
-//             padding: 24px !important;
-//             box-shadow: 0 15px 25px rgba(0,0,0,0.1);
-//             border-top: 1px solid #f0f0f0;
-//             z-index: 999;
-//           }
-//           .custom-nav-list {
-//             flex-direction: column !important;
-//             align-items: flex-start !important;
-//             margin-bottom: 5px !important;
-//             width: 100%;
-//           }
-//           .custom-nav-list .nav-item {
-//             width: 100%;
-//           }
-//           /* This forcefully overrides the theme's white color conflict */
-//           .custom-link-item, 
-//           .navbar-light .navbar-nav .nav-link.custom-link-item {
-//             color: #1a2530 !important; 
-//             font-size: 1.05rem !important;
-//             font-weight: 600 !important;
-//             padding: 14px 10px !important;
-//             width: 100% !important;
-//             border-bottom: 1px solid #f3f4f6;
-//             display: flex !important;
-//             justify-content: space-between;
-//             align-items: center;
-//             text-decoration: none;
-//             transition: all 0.2s ease;
-//           }
-//           .custom-link-item:hover {
-//             background-color: #f8fafc;
-//             color: #0d6efd !important;
-//             padding-left: 15px !important;
-//           }
-//           .custom-link-item i {
-//             font-size: 0.85rem;
-//             color: #9ca3af;
-//           }
-//           .custom-btn-wrapper {
-//             width: 100%;
-//             padding-top: 15px;
-//           }
-//         }
-//       `}</style>
-//     </>
-//   );
-// };
-
-// export default Navbar;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// import { useRef } from 'react';
-// import AppointmentForm from './AppointmentForm';
-// import { Fragment } from 'react';
-// import { Link } from 'react-router-dom';
-// import logoImg from '../assets/img/Dentis_Tree_Namee.png';
-// import logo from '../assets/img/Dentis_Tree_logoo.png';
-// import 'bootstrap/dist/js/bootstrap.bundle.min.js'; // <-- Yeh line add karein
-// import Topbar from './Topbar'; // 1. Topbar ko yahan import kiya
-
-// const Navbar = ({ isSticky, formRef }) => {
-//   const services = [
-//     { id: 1, title: 'Dental Checkup' },
-//     { id: 2, title: 'Teeth Whitening' }
-//   ];
-
-//   const navClass = isSticky 
-//     ? 'navbar navbar-expand-lg center-nav transparent navbar-light navbar-clone fixed' 
-//     : 'navbar navbar-expand-lg center-nav transparent navbar-light';
-
-//   return (
-//     <>
-//       {/* 2. Navbar ke upar Topbar add kiya (Yahi agar sticky ho to chhup bhi sakta hai) */}
-//       {!isSticky && <Topbar />}
-
-//       <nav className={navClass}
-//         style={{
-//           position: 'sticky',
-//           top: 0,
-//           zIndex: 1000,
-//           width: '100%',
-//           transition: 'all 0.3s ease',
-//           backgroundColor: 'white',
-//           boxShadow: isSticky ? '0 2px 10px rgba(0,0,0,0.1)' : 'none',
-//         }}>
-//         <div className="container-fluid px-lg-5 flex-lg-row flex-nowrap align-items-center">
-          
-//           <div className="navbar-brand d-flex align-items-center ms-lg-0" style={{ marginLeft: '-15px' }}>
-//             <Link to="/" className="d-flex align-items-center text-decoration-none">
-//               <img 
-//                 alt="Logo" 
-//                 src={logo} 
-//                 style={{ 
-//                   width: '90px', 
-//                   height: 'auto',
-//                   transition: '0.3s' 
-//                 }} 
-//               />
-//               <img 
-//                 alt="Logo Name" 
-//                 src={logoImg} 
-//                 className="d-none d-sm-block" 
-//                 style={{ 
-//                   width: '212px', 
-//                   height: 'auto',
-//                   marginTop: '5px',
-//                   paddingLeft: '0px'
-//                 }} 
-//               />
-//             </Link>
-//           </div>
-
-//           {/* 3. FIX: Yeh Hamburger Button hai jo mobile screen par menu show karega */}
-//           <button 
-//             className="navbar-toggler" 
-//             type="button" 
-//             data-bs-toggle="offcanvas" 
-//             data-bs-target="#offcanvas-nav" 
-//             aria-controls="offcanvas-nav" 
-//             aria-label="Toggle navigation"
-//           >
-//             <span className="navbar-toggler-icon"></span>
-//           </button>
-
-//           {/* Offcanvas Main Menu */}
-//           <div id="offcanvas-nav" className="navbar-collapse offcanvas offcanvas-nav offcanvas-start" tabIndex="-1">
-            
-//             {/* 4. FIX: Mobile view mein menu ke andar Close (X) button aur header */}
-//             <div className="offcanvas-header d-lg-none">
-//               <h5 className="offcanvas-title">Menu</h5>
-//               <button type="button" className="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-//             </div>
-
-//             <div className="offcanvas-body ms-lg-auto d-flex flex-column h-100">
-//               <ul className="navbar-nav">
-//                 <li className="nav-item"><Link to="/" className="nav-link">Home</Link></li>
-//                 <li className="nav-item"><Link to="/about" className="nav-link">About Us</Link></li>
-//                 <li className="nav-item"><Link to="/gallery" className="nav-link">Gallery</Link></li>
-//                 <li className="nav-item"><Link to="/contact" className="nav-link">Contact Us</Link></li>
-//                 <li className="nav-item d-flex align-items-center ms-lg-4 mt-3 mt-lg-0">
-//                   <button 
-//                     className="btn-modern-appointment w-100 w-lg-auto" 
-//                     onClick={() => {
-//                       formRef.current.scrollIntoView({ behavior: "smooth" });
-//                       // Mobile par click karne ke baad menu close ho jaye
-//                       const offcanvasEl = document.getElementById('offcanvas-nav');
-//                       const bootstrap = window.bootstrap;
-//                       if (bootstrap && offcanvasEl) {
-//                         const instance = bootstrap.Offcanvas.getInstance(offcanvasEl);
-//                         if (instance) instance.hide();
-//                       }
-//                     }}
-//                   >
-//                     Book Appointment
-//                   </button>
-//                 </li>
-//               </ul>
-//             </div>
-//           </div>
-
-//         </div>
-//       </nav>
-//     </>
-//   );
-// };
-
-// export default Navbar;

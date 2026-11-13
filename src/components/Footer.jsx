@@ -116,7 +116,7 @@ const Footer = () => {
         <div className="row mt-4 align-items-center">
           <div className="col-md-6 text-center text-md-start">
             <p className="small opacity-50 mb-0">
-              © 2026 Dentetree Dental Care. All rights reserved.
+              © 2026 DentisTree Dental Care. All rights reserved.
             </p>
           </div>
           <div className="col-md-6 text-center text-md-end mt-2 mt-md-0">

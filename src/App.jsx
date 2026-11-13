@@ -1,6 +1,6 @@
 // import 'bootstrap-icons/font/bootstrap-icons.css';
 // import React, { useEffect, useRef } from 'react'; 
-// import { Routes, Route } from 'react-router-dom';
+// import { Routes, Route, useLocation } from 'react-router-dom';
 // import Header from './components/Header'; 
 // import Hero from './components/Hero';
 // import AboutSection from './components/AboutSection'; 
@@ -31,7 +31,7 @@
 
 // function App() {
 //   const formRef = useRef();
-  
+
 //   useEffect(() => {
 //     AOS.init({ 
 //       duration: 1000, 
@@ -111,11 +111,11 @@
 
 
 import 'bootstrap-icons/font/bootstrap-icons.css';
-import React, { useEffect, useRef } from 'react'; 
-import { Routes, Route } from 'react-router-dom';
-import Header from './components/Header'; 
+import React, { useEffect, useRef } from 'react';
+import { Routes, Route, useLocation } from 'react-router-dom';
+import Header from './components/Header';
 import Hero from './components/Hero';
-import AboutSection from './components/AboutSection'; 
+import AboutSection from './components/AboutSection';
 import StatsSection from './components/StatsSection';
 import ServicesSection from './components/ServicesSection';
 import TreatmentsGallery from './components/TreatmentsGallery';
@@ -128,8 +128,8 @@ import ContactPage from './components/ContactPage';
 import AboutPage from './components/AboutPage';
 import AOS from 'aos';
 import 'aos/dist/aos.css';
- 
-import './assets/scss/style.scss'; 
+
+import './assets/scss/style.scss';
 import './assets/styles/style.css';
 import './assets/styles/responsive.css';
 import Navbar from './components/navbar';
@@ -152,172 +152,195 @@ import {
   homeFAQSchema,
   buildBreadcrumbSchema,
 } from './seo/localBusinessSchema';
- 
+
 function App() {
   const formRef = useRef();
-  
+  const location = useLocation();
+
+  // Universal IntersectionObserver Scroll-Reveal engine
   useEffect(() => {
-    AOS.init({ 
-      duration: 1000, 
-      once: false,     
-    });
-  }, []);
- 
+    let observer;
+
+    const observeElements = () => {
+      const elements = document.querySelectorAll('[data-aos]:not(.aos-animate)');
+      if (!elements.length) return;
+
+      if (!observer) {
+        observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('aos-animate');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          {
+            threshold: 0.05,
+            rootMargin: '0px 0px 40px 0px',
+          }
+        );
+      }
+
+      elements.forEach((el) => observer.observe(el));
+    };
+
+    observeElements();
+    const t1 = setTimeout(observeElements, 50);
+    const t2 = setTimeout(observeElements, 200);
+    const t3 = setTimeout(observeElements, 500);
+
+    // Failsafe: reveal everything after 1200ms so nothing can ever remain hidden
+    const safetyTimer = setTimeout(() => {
+      document.querySelectorAll('[data-aos]:not(.aos-animate)').forEach((el) => {
+        el.classList.add('aos-animate');
+      });
+    }, 1200);
+
+    // Window scroll fallback
+    const onScroll = () => observeElements();
+    window.addEventListener('scroll', onScroll, { passive: true, once: true });
+
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      clearTimeout(t3);
+      clearTimeout(safetyTimer);
+      window.removeEventListener('scroll', onScroll);
+      if (observer) observer.disconnect();
+    };
+  }, [location.pathname]);
+
   return (
     <>
-      {/* Skip to main content for keyboard users */}
-      <a href="#main-content" className="skip-to-content">Skip to main content</a>
-        <main id="main-content">
-          <ScrollToTop />
-          <Routes>
+      <Navbar formRef={formRef} />
+      <main id="main-content">
+        <ScrollToTop />
+        <Routes>
 
-            {/* ── HOME ── */}
-            <Route 
-              path="/" 
-              element={
-                <> 
-                  <SEO
-                    {...seoConfig['/']}
-                    schemas={[
-                      dentistSchema,
-                      websiteSchema,
-                      homeFAQSchema,
-                      buildBreadcrumbSchema([{ name: 'Home', path: '/' }]),
-                    ]}
-                  />
-                  <Navbar formRef={formRef}/>
-                  <Hero formRef={formRef}/>
- 
-                  <div data-aos="fade-up">
-                    <AboutSection />
-                  </div>
- 
-                  <div data-aos="fade-up">
-                    <StatsSection />
-                  </div>
- 
-                  <div data-aos="fade-up">
-                    <ServicesSection />
-                  </div>
- 
-                  <div data-aos="fade-up">
-                    <TreatmentsGallery />
-                  </div>
- 
-                  <div data-aos="fade-up">
-                    <BestDentist />
-                  </div>
- 
-                  <div data-aos="fade-up">
-                    <WhyChoose />
-                  </div>
- 
-                  <div data-aos="fade-up">
-                    <ReviewSection />
-                  </div>
- 
-                  <div data-aos="fade-up">
-                    <AppointmentForm formRef={formRef} />
-                  </div>
-                </>
-              } 
-            />
-
-            {/* ── CONTACT ── */}
-            <Route path="/contact" element={
+          {/* ── HOME ── */}
+          <Route
+            path="/"
+            element={
               <>
                 <SEO
-                  {...seoConfig['/contact']}
+                  {...seoConfig['/']}
                   schemas={[
                     dentistSchema,
-                    buildBreadcrumbSchema([
-                      { name: 'Home', path: '/' },
-                      { name: 'Contact Us', path: '/contact' },
-                    ]),
+                    websiteSchema,
+                    homeFAQSchema,
+                    buildBreadcrumbSchema([{ name: 'Home', path: '/' }]),
                   ]}
                 />
-                <ContactPage />
+                <Hero formRef={formRef} />
+
+                <AboutSection />
+                <StatsSection />
+                <ServicesSection />
+                <TreatmentsGallery />
+                <BestDentist />
+                <WhyChoose />
+                <ReviewSection />
+                <AppointmentForm formRef={formRef} />
               </>
-            } />
+            }
+          />
 
-            {/* ── BOOK APPOINTMENT ── */}
-            <Route path="/book-appointment" element={
-              <>
-                <SEO
-                  {...seoConfig['/book-appointment']}
-                  schemas={[
-                    dentistSchema,
-                    buildBreadcrumbSchema([
-                      { name: 'Home', path: '/' },
-                      { name: 'Book Appointment', path: '/book-appointment' },
-                    ]),
-                  ]}
-                />
-                <AppointmentPage />
-              </>
-            } />
+          {/* ── CONTACT ── */}
+          <Route path="/contact" element={
+            <>
+              <SEO
+                {...seoConfig['/contact']}
+                schemas={[
+                  dentistSchema,
+                  buildBreadcrumbSchema([
+                    { name: 'Home', path: '/' },
+                    { name: 'Contact Us', path: '/contact' },
+                  ]),
+                ]}
+              />
+              <ContactPage />
+            </>
+          } />
 
-            {/* ── ABOUT ── */}
-            <Route path="/about" element={
-              <>
-                <SEO
-                  {...seoConfig['/about']}
-                  schemas={[
-                    dentistSchema,
-                    buildBreadcrumbSchema([
-                      { name: 'Home', path: '/' },
-                      { name: 'About Us', path: '/about' },
-                    ]),
-                  ]}
-                />
-                <AboutPage />
-              </>
-            } />
+          {/* ── BOOK APPOINTMENT ── */}
+          <Route path="/book-appointment" element={
+            <>
+              <SEO
+                {...seoConfig['/book-appointment']}
+                schemas={[
+                  dentistSchema,
+                  buildBreadcrumbSchema([
+                    { name: 'Home', path: '/' },
+                    { name: 'Book Appointment', path: '/book-appointment' },
+                  ]),
+                ]}
+              />
+              <AppointmentPage />
+            </>
+          } />
 
-            {/* ── GALLERY ── */}
-            <Route path="/gallery" element={
-              <>
-                <SEO
-                  {...seoConfig['/gallery']}
-                  schemas={[
-                    dentistSchema,
-                    buildBreadcrumbSchema([
-                      { name: 'Home', path: '/' },
-                      { name: 'Patient Gallery', path: '/gallery' },
-                    ]),
-                  ]}
-                />
-                <Gallerypage />
-              </>
-            } />
+          {/* ── ABOUT ── */}
+          <Route path="/about" element={
+            <>
+              <SEO
+                {...seoConfig['/about']}
+                schemas={[
+                  dentistSchema,
+                  buildBreadcrumbSchema([
+                    { name: 'Home', path: '/' },
+                    { name: 'About Us', path: '/about' },
+                  ]),
+                ]}
+              />
+              <AboutPage />
+            </>
+          } />
 
-            {/* ── SERVICE DETAIL (SEO handled inside ServiceDetailPage) ── */}
-            <Route path="/services/:slug" element={<ServiceDetailPage />} />
+          {/* ── GALLERY ── */}
+          <Route path="/gallery" element={
+            <>
+              <SEO
+                {...seoConfig['/gallery']}
+                schemas={[
+                  dentistSchema,
+                  buildBreadcrumbSchema([
+                    { name: 'Home', path: '/' },
+                    { name: 'Patient Gallery', path: '/gallery' },
+                  ]),
+                ]}
+              />
+              <Gallerypage />
+            </>
+          } />
 
-            {/* ── PRIVACY POLICY ── */}
-            <Route path="/privacy-policy" element={
-              <>
-                <SEO {...seoConfig['/privacy-policy']} />
-                <PrivacyPolicyPage />
-              </>
-            } />
+          {/* ── SERVICE DETAIL (SEO handled inside ServiceDetailPage) ── */}
+          <Route path="/services/:slug" element={<ServiceDetailPage />} />
 
-            {/* ── COOKIE POLICY ── */}
-            <Route path="/cookie-policy" element={
-              <>
-                <SEO {...seoConfig['/cookie-policy']} />
-                <CookiePolicyPage />
-              </>
-            } />
+          {/* ── PRIVACY POLICY ── */}
+          <Route path="/privacy-policy" element={
+            <>
+              <SEO {...seoConfig['/privacy-policy']} />
+              <PrivacyPolicyPage />
+            </>
+          } />
 
-          </Routes>
-        </main>
-        <Footer />
-        <FloatingWhatsApp />
-        <CookieConsentManager />
-       {/* Fix: Wrapper div ko yahan close kiya hai */}
+          {/* ── COOKIE POLICY ── */}
+          <Route path="/cookie-policy" element={
+            <>
+              <SEO {...seoConfig['/cookie-policy']} />
+              <CookiePolicyPage />
+            </>
+          } />
+
+        </Routes>
+      </main>
+      <Footer />
+      <FloatingWhatsApp />
+      <CookieConsentManager />
+      {/* Fix: Wrapper div ko yahan close kiya hai */}
     </>
   );
 }
- 
+
 export default App;

@@ -8,7 +8,7 @@ const AboutSection = () => {
         <div className="row align-items-center gy-10">
           
      
-          <div className="col-lg-5 pe-lg-5"> 
+          <div className="col-lg-5 pe-lg-5" data-aos="fade-right" data-aos-duration="900"> 
             <div className="about-image-wrapper">
               <img 
                 src={aboutImg} 
@@ -19,7 +19,7 @@ const AboutSection = () => {
           </div>
 
           {/* RIGHT COLUMN: Text Content - adjusted for 2-line heading */}
-          <div className="col-lg-7 ps-lg-5">
+          <div className="col-lg-7 ps-lg-5" data-aos="fade-left" data-aos-duration="900" data-aos-delay="100">
             <div className="about-subheading-wrapper">
               <h5 className="about-tag">
                 Dental Clinic

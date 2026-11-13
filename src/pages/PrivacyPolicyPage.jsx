@@ -1,6 +1,5 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import Navbar from "../components/navbar";
 import CookiePreferencesLink from "../components/cookies/CookiePreferencesLink";
 import "./LegalPage.css";
 
@@ -11,7 +10,6 @@ export default function PrivacyPolicyPage() {
         href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Lato:wght@400;600;700&display=swap"
         rel="stylesheet"
       />
-      <Navbar />
       <header className="legal-hero">
         <h1>Privacy Policy</h1>
         <p>

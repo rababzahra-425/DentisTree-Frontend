@@ -29,8 +29,14 @@ const StatsSection = () => {
     >
       <div className="container">
         <div className="row g-4 justify-content-center"> 
-          {statsData.map((item) => (
-            <div className="col-12 col-md-6 col-lg-4" key={item.id}>
+          {statsData.map((item, index) => (
+            <div 
+              className="col-12 col-md-6 col-lg-4" 
+              key={item.id}
+              data-aos="fade-up"
+              data-aos-delay={index * 100}
+              data-aos-duration="750"
+            >
               <div 
                 className="card border-0 shadow-lg text-center rounded-4"
                 style={{ 

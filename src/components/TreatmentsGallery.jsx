@@ -25,17 +25,23 @@ const TreatmentsGallery = () => {
     <section className="py-5 mt-5 mb-5" style={{ backgroundColor: '#eef4ff' }}>
       <div className="container text-center">
         {/* Main heading styled to match 'Best Dental Hospital' */}
-        <h2 className="services-main-title mb-3">
+        <h2 className="services-main-title mb-3" data-aos="fade-up" data-aos-duration="800">
           Dental Treatments <br /> in Your Location
         </h2>
         
-        <p className="text-muted mb-5 mx-auto" style={{ maxWidth: '700px', lineHeight: '1.7' }}>
+        <p 
+          className="text-muted mb-5 mx-auto" 
+          style={{ maxWidth: '700px', lineHeight: '1.7' }}
+          data-aos="fade-up"
+          data-aos-delay="100"
+          data-aos-duration="800"
+        >
           Our mission is to provide world-class dental care with a focus on patient comfort 
           and long-term oral health. We combine years of expertise with the latest medical 
           advancements to ensure you get the best smile possible.
         </p>
 
-        <div className="position-relative px-5">
+        <div className="position-relative px-3 px-sm-4 px-md-5" data-aos="fade-up" data-aos-delay="200" data-aos-duration="900">
           <Swiper
             modules={[Navigation, Pagination]}
             spaceBetween={30}

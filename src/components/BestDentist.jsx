@@ -7,7 +7,7 @@ const BestDentist = () => {
         <div className="row g-5 align-items-center">
           
           {/* Left Side: Text Content */}
-          <div className="col-lg-7 order-2 order-lg-1">
+          <div className="col-lg-7 order-2 order-lg-1" data-aos="fade-right" data-aos-duration="900">
             <div className="pe-lg-5">
               {/* UPDATED HEADING: Now uses the global branding class */}
               <h2 className="services-main-title text-start mb-4">
@@ -28,7 +28,7 @@ const BestDentist = () => {
           </div>
 
           {/* Right Side: Image Composition remains the same */}
-          <div className="col-lg-5 order-1 order-lg-2 position-relative">
+          <div className="col-lg-5 order-1 order-lg-2 position-relative mb-4 mb-lg-0 pb-2 pb-lg-0" data-aos="fade-left" data-aos-duration="900" data-aos-delay="100">
              {/* ... rest of your image code ... */}
              <div className="position-relative z-1">
               <img 

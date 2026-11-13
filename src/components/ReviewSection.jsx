@@ -260,7 +260,7 @@ const ReviewSection = () => {
       <div className="container"  >
         <div className="pt-2" style={{ backgroundColor: '#eef4ff' }}>
 
-        <div className="text-center mb-5 mt-4" >
+        <div className="text-center mb-5 mt-4" data-aos="fade-up" data-aos-duration="800">
           <h2 
             className="mb-2" 
             style={{ 
@@ -276,7 +276,7 @@ const ReviewSection = () => {
         </div>
 
         {/* --- Review Slider --- */}
-        <div className="mb-5 px-2">
+        <div className="mb-5 px-2" data-aos="fade-up" data-aos-delay="100" data-aos-duration="850">
           <Swiper
             modules={[Pagination, Autoplay]}
             spaceBetween={30}
@@ -319,7 +319,7 @@ const ReviewSection = () => {
         </div>
 
         {/* --- Form Section --- */}
-        <div className="row justify-content-center">
+        <div className="row justify-content-center" data-aos="fade-up" data-aos-delay="150" data-aos-duration="850">
           <div className="col-lg-8">
             <div className="p-4 rounded-4 shadow-sm border-0" style={{ backgroundColor: '#f0f7ff' }}>
               <h5 className="fw-bold mb-4" style={{ color: '#003366' }}>Leave a Review</h5>

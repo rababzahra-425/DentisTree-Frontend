@@ -226,8 +226,31 @@ const AppointmentForm = ({ formRef}) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const fullDateTime = `${formData.date} ${formData.time}`;
-    const submissionData = { ...formData, date: fullDateTime };
+
+    // 1. Normalize Pakistani phone number formats (+92, 92, 0092, or 10 digits without leading 0)
+    let cleanPhone = String(formData.patient_phone || '').replace(/\D/g, '');
+    if (cleanPhone.startsWith('92') && cleanPhone.length === 12) {
+      cleanPhone = '0' + cleanPhone.slice(2);
+    } else if (cleanPhone.startsWith('0092') && cleanPhone.length === 14) {
+      cleanPhone = '0' + cleanPhone.slice(4);
+    } else if (cleanPhone.length === 10 && cleanPhone.startsWith('3')) {
+      cleanPhone = '0' + cleanPhone;
+    }
+
+    if (cleanPhone.length !== 11) {
+      setIsError(true);
+      setModalMessage("Please enter a valid 11-digit mobile number (e.g. 0300 1234567 or +92 300 1234567).");
+      setShowModal(true);
+      return;
+    }
+
+    const timeFormatted = (formData.time || '10:00').slice(0, 5);
+    const fullDateTime = `${formData.date} ${timeFormatted}`;
+    const submissionData = {
+      ...formData,
+      patient_phone: cleanPhone,
+      date: fullDateTime,
+    };
 
     try {
       const response = await fetch(`${API}/appointments/create/`, {
@@ -236,6 +259,8 @@ const AppointmentForm = ({ formRef}) => {
         body: JSON.stringify(submissionData),
       });
 
+      const result = await response.json().catch(() => ({}));
+
       if (response.ok) {
         setIsError(false);
         setModalMessage("Appointment Booked Successfully!");
@@ -243,12 +268,12 @@ const AppointmentForm = ({ formRef}) => {
         setFormData({ patient_name: '', patient_phone: '', patient_email: '', service: '', date: '', time: '10:00' });
       } else {
         setIsError(true);
-        setModalMessage("Error: Could not book appointment.");
+        setModalMessage(result.error || result.detail || "Error: Could not book appointment.");
         setShowModal(true);
       }
     } catch (error) {
       setIsError(true);
-      setModalMessage("Server connection failed.");
+      setModalMessage("Server connection failed. Please ensure the backend server is running and try again.");
       setShowModal(true);
     }
   };
@@ -259,7 +284,7 @@ const AppointmentForm = ({ formRef}) => {
         <div className="row align-items-center">
           
           {/* Text Content */}
-          <div className="col-lg-5 mb-5 mb-lg-0">
+          <div className="col-lg-5 mb-5 mb-lg-0" data-aos="fade-right" data-aos-duration="900">
             <h2 
               className="mb-2" 
               style={{ 
@@ -286,7 +311,7 @@ const AppointmentForm = ({ formRef}) => {
           </div>
 
           {/* Form Box */}
-          <div className="col-lg-7">
+          <div className="col-lg-7" data-aos="fade-left" data-aos-duration="900" data-aos-delay="100">
             <form 
               className="p-4 p-md-5 rounded-5 border-0 shadow-lg" 
               onSubmit={handleSubmit}
@@ -316,7 +341,7 @@ const AppointmentForm = ({ formRef}) => {
                     id="appt-phone"
                     type="tel"
                     className="form-control border-0 py-3 px-4 sleek-input shadow-sm"
-                    placeholder="+92 3XX XXXXXXX"
+                    placeholder="03XX XXXXXXX or +92 3XX XXXXXXX"
                     aria-required="true"
                     required
                     value={formData.patient_phone}

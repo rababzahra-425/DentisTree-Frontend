@@ -38,13 +38,19 @@ const ServicesSection = () => {
         aria-label="Dental services available at DentisTree Clinic Sahiwal"
       >
         <div className="container text-center">
-          <h2 className="services-main-title">
+          <h2 className="services-main-title" data-aos="fade-up" data-aos-duration="800">
             Our Dental Services in Sahiwal
           </h2>
 
           <div className="row g-4 justify-content-center">
-            {servicesData.map((service) => (
-              <div className="col-12 col-md-6 col-lg-3" key={service.id}>
+            {servicesData.map((service, index) => (
+              <div 
+                className="col-12 col-md-6 col-lg-3" 
+                key={service.id}
+                data-aos="fade-up"
+                data-aos-delay={(index % 4) * 100}
+                data-aos-duration="750"
+              >
                 <div
                   role="button"
                   tabIndex={0}

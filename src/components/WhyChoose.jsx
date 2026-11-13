@@ -33,13 +33,21 @@ const WhyChoose = () => {
             lineHeight: '1.2',
             fontWeight: '800'
           }}
+          data-aos="fade-up"
+          data-aos-duration="800"
         >
           Dental Clinic for Your <br /> Dental Needs
         </h2>
 
         <div className="row g-4">
           {features.map((f, index) => (
-            <div key={index} className="col-md-6 col-lg-4">
+            <div 
+              key={index} 
+              className="col-md-6 col-lg-4"
+              data-aos="fade-up"
+              data-aos-delay={(index % 3) * 120}
+              data-aos-duration="750"
+            >
               <div 
                 className="why-choose-card p-5 rounded-4 h-100 shadow-sm border-0"
                 style={{ 

@@ -1,5 +1,4 @@
 import React, { useRef, useEffect } from 'react';
-import Navbar from './navbar';
 import AppointmentForm from './AppointmentForm';
 
 const AppointmentPage = () => {
@@ -11,7 +10,6 @@ const AppointmentPage = () => {
 
   return (
     <>
-      <Navbar formRef={formRef} />
       <AppointmentForm formRef={formRef} />
     </>
   );
