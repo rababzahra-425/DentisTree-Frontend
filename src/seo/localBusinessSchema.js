@@ -292,8 +292,8 @@ export const dentistSchema = {
 
   /* ── Social Profiles ── */
   sameAs: [
-    'https://www.facebook.com/share/191yAcqH9L/',
-    'https://www.instagram.com/dentistree_swl',
+    'https://www.facebook.com/share/1E23UUeihZ/?mibextid=wwXIfr',
+    'https://www.instagram.com/dentistreeswl?jplx=MTd0YXN6NnQyeXp2OA%3D%3D&utm_source=qr',
     'https://wa.me/923217450249',
     'https://www.google.com/maps?q=30.675154,73.0815546',
   ],
