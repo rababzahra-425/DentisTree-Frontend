@@ -2,12 +2,12 @@ const socialLinks = [
   {
     id: 1,
     icon: 'uil uil-facebook-f',
-    url: 'https://www.facebook.com/',
+    url: 'https://www.facebook.com/share/1E23UUeihZ/?mibextid=wwXIfr',
   },
   {
     id: 2,
     icon: 'uil uil-instagram',
-    url: 'https://www.instagram.com/',
+    url: 'https://www.instagram.com/dentistreeswl?jplx=MTd0YXN6NnQyeXp2OA%3D%3D&utm_source=qr',
   },
 ];
 

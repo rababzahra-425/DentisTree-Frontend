@@ -154,7 +154,7 @@ const clinicOpen = isClinicOpen();
           <div className="divider-line" style={{ marginBottom: '32px' }} data-aos="fade-up" data-aos-delay="100" />
           <div className="d-flex justify-content-center flex-wrap gap-3" data-aos="zoom-in" data-aos-delay="160">
   <a
-    href="https://www.instagram.com/dentistree_swl?igsh=YjJrazZqYmc0em85"
+    href="https://www.instagram.com/dentistreeswl?jplx=MTd0YXN6NnQyeXp2OA%3D%3D&utm_source=qr"
     target="_blank"
     rel="noopener noreferrer"
     className="social-btn btn-msng"
@@ -164,7 +164,7 @@ const clinicOpen = isClinicOpen();
   </a>
 
   <a
-    href="https://www.instagram.com/dentistree_swl?igsh=YjJrazZqYmc0em85"
+    href="https://www.instagram.com/dentistreeswl?jplx=MTd0YXN6NnQyeXp2OA%3D%3D&utm_source=qr"
     target="_blank"
     rel="noopener noreferrer"
     className="social-btn btn-ig"
@@ -174,7 +174,7 @@ const clinicOpen = isClinicOpen();
   </a>
 
   <a
-    href="https://www.facebook.com/share/191yAcqH9L/"
+    href="https://www.facebook.com/share/1E23UUeihZ/?mibextid=wwXIfr"
     target="_blank"
     rel="noopener noreferrer"
     className="social-btn btn-fb"

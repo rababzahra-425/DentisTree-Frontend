@@ -22,8 +22,8 @@ const Footer = () => {
             <div className="mt-4">
               <h6 className="fw-bold mb-3 text-uppercase small" style={{ letterSpacing: '2px', color: '#00aaff' }}>Follow Our Journey</h6>
               <div className="d-flex gap-3">
-                <a href="https://www.facebook.com/share/191yAcqH9L/" className="social-link" target="_blank" rel="noopener noreferrer" aria-label="Follow DentisTree on Facebook"><i className="bi bi-facebook" aria-hidden="true"></i></a>
-                <a href="https://www.instagram.com/dentistree_swl?igsh=YjJrazZqYmc0em85" className="social-link" rel="noopener noreferrer" aria-label="Follow DentisTree on Instagram"><i className="bi bi-instagram" aria-hidden="true"></i></a>
+                <a href="https://www.facebook.com/share/1E23UUeihZ/?mibextid=wwXIfr" className="social-link" target="_blank" rel="noopener noreferrer" aria-label="Follow DentisTree on Facebook"><i className="bi bi-facebook" aria-hidden="true"></i></a>
+                <a href="https://www.instagram.com/dentistreeswl?jplx=MTd0YXN6NnQyeXp2OA%3D%3D&utm_source=qr" className="social-link" rel="noopener noreferrer" aria-label="Follow DentisTree on Instagram"><i className="bi bi-instagram" aria-hidden="true"></i></a>
                 <a href="https://wa.me/923217450249" className="social-link" target="_blank" rel="noopener noreferrer" aria-label="Chat with DentisTree on WhatsApp"><i className="bi bi-whatsapp" aria-hidden="true"></i></a>
               </div>
             </div>

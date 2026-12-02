@@ -17,12 +17,12 @@ const Topbar = () => {
 
   const socialLinks = [
     {
-      href: 'https://www.facebook.com/',
+      href: 'https://www.facebook.com/share/1E23UUeihZ/?mibextid=wwXIfr',
       icon: 'uil-facebook-f',
       label: 'Follow us on Facebook',
     },
     {
-      href: 'https://www.instagram.com/dentistree_swl?igsh=YjJrazZqYmc0em85',
+      href: 'https://www.instagram.com/dentistreeswl?jplx=MTd0YXN6NnQyeXp2OA%3D%3D&utm_source=qr',
       icon: 'uil-instagram',
       label: 'Follow us on Instagram',
     },
